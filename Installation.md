@@ -281,7 +281,7 @@ vim /etc/nginx/conf.d/pdns-admin.conf
 
 Add the following lines:
 
-```conf
+```nginx
 server {
   listen	*:80;
   server_name               pdnsadmin.example.com;
@@ -335,7 +335,7 @@ nginx -t
 
 You should get the following output:
 
-> nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+> nginx: the configuration file /etc/nginx/nginx.conf syntax is ok<br>
 > nginx: configuration file /etc/nginx/nginx.conf test is successful
 
 Next, change the ownership of the pdns to www-data:
@@ -350,4 +350,79 @@ Finally, restart the Nginx service to apply the changes:
 systemctl restart nginx
 ```
 
+## Create a Systemd Service File for PowerDNS Admin
 
+Next, you will need to create a systemd service file to manage the PowerDNS service.
+First, create a pdns service file with the following command:
+
+```sh
+vim /etc/systemd/system/pdnsadmin.service
+```
+
+Add the following lines:
+
+```ini
+[Unit]
+Description=PowerDNS-Admin
+Requires=pdnsadmin.socket
+After=network.target
+
+[Service]
+PIDFile=/run/pdnsadmin/pid
+User=pdns
+Group=pdns
+WorkingDirectory=/var/www/html/pdns
+ExecStart=/var/www/html/pdns/flask/bin/gunicorn --pid /run/pdnsadmin/pid --bind unix:/run/pdnsadmin/socket 'powerdnsadmin:create_app()'
+ExecReload=/bin/kill -s HUP $MAINPID
+ExecStop=/bin/kill -s TERM $MAINPID
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Save and close the file then create a pdnsadmin sockt file with the following command:
+
+```sh
+vim /etc/systemd/system/pdnsadmin.socket
+```
+
+Add the following lines:
+
+```ini
+[Unit]
+Description=PowerDNS-Admin socket
+
+[Socket]
+ListenStream=/run/pdnsadmin/socket
+
+[Install]
+WantedBy=sockets.target
+```
+
+Save and close the file then create required files and directories with the following command:
+
+```sh
+echo "d /run/pdnsadmin 0755 pdns pdns -" >> /etc/tmpfiles.d/pdnsadmin.conf
+mkdir /run/pdnsadmin/
+chown -R pdns: /run/pdnsadmin/
+chown -R pdns: /var/www/html/pdns/powerdnsadmin/
+```
+
+Next, reload the systemd daemon with the following command:
+
+```sh
+systemctl daemon-reload
+```
+
+Next, enable the pdnsadmin service to start at system reboot with the following command:
+
+```sh
+systemctl enable --now pdnsadmin.service pdnsadmin.socket
+```
+
+Next, verify the status of both service using the following command:
+
+```sh
+systemctl status pdnsadmin.service pdnsadmin.socket
+```
