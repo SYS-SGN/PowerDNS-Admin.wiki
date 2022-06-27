@@ -213,6 +213,7 @@ Create PowerDNS Admin user:
 CREATE DATABASE pdnsadmin;
 CREATE USER 'pdnsadmin'@'localhost' IDENTIFIED BY 'password';
 GRANT ALL PRIVILEGES ON pdnsadmin.* TO 'pdnsadmin'@'localhost' WITH GRANT OPTION;
+FLUSH PRIVILEGES;
 ```
 
 Next, you will need to define the PowerDNS database connection details to the default_config.py file:
