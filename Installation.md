@@ -6,7 +6,7 @@ Before starting, you will need to install the MariaDB database server in your sy
 
 First, install the required packages with the following command:
 
-```sh
+```console
 apt-get install software-properties-common gnupg2 -y
 ```
 
@@ -426,3 +426,7 @@ Next, verify the status of both service using the following command:
 ```sh
 systemctl status pdnsadmin.service pdnsadmin.socket
 ```
+
+You should get the following output:
+
+
