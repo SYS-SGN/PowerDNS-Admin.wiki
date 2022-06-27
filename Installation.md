@@ -205,6 +205,16 @@ deactivate
 
 ### Define Database Connection
 
+> Create another database for PowerDNS Admin. It will help `flask db migrate` not effect to PowerDNS service
+
+Create PowerDNS Admin user:
+
+```sql
+CREATE DATABASE pdnsadmin;
+CREATE USER 'pdnsadmin'@'localhost' IDENTIFIED BY 'password';
+GRANT ALL PRIVILEGES ON pdnsadmin.* TO 'pdnsadmin'@'localhost' WITH GRANT OPTION;
+```
+
 Next, you will need to define the PowerDNS database connection details to the default_config.py file:
 
 ```sh
@@ -224,7 +234,7 @@ OFFLINE_MODE = False
 SQLA_DB_USER = 'pdnsadmin'
 SQLA_DB_PASSWORD = 'password'
 SQLA_DB_HOST = '127.0.0.1'
-SQLA_DB_NAME = 'pdns'
+SQLA_DB_NAME = 'pdnsadmin'
 SQLALCHEMY_TRACK_MODIFICATIONS = True
 ```
 
