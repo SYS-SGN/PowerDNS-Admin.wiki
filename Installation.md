@@ -193,6 +193,7 @@ virtualenv -p python3 flask
 Next, activate the virtual environment and install all Python dependencies with the following command:
 
 ```sh
+echo "export FLASK_APP=powerdnsadmin/__init__.py" >> ./flask/bin/activate
 source ./flask/bin/activate
 pip install -r requirements.txt
 ```
@@ -249,7 +250,6 @@ source ./flask/bin/activate
 Next, update the database with the following command:
 
 ```sh
-export FLASK_APP=powerdnsadmin/__init__.py
 flask db upgrade
 yarn install --pure-lockfile
 flask assets build
