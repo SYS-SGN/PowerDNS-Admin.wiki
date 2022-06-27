@@ -440,4 +440,28 @@ systemctl status pdnsadmin.service pdnsadmin.socket
 
 You should get the following output:
 
+# Access PowerDNS Admin Web UI
 
+Now, open your web browser and access the PowerDNS admin web interface using the URL http://pdnsadmin.example.com. You will be redirected to the following page:
+
+![Login](https://www.howtoforge.com/images/how_to_install_powerdns_admin_on_ubuntu_2004/p1.png)
+
+Click on the Create an account button. You should see the following screen:
+
+![](https://www.howtoforge.com/images/how_to_install_powerdns_admin_on_ubuntu_2004/p2.png?ezimgfmt=rs:942x650/rscb5/ng:webp/ngcb5)
+
+Provide your admin user details and click on the Register button to create an account. You should see the PowerDNS admin login page in the following screen:
+
+![](https://www.howtoforge.com/images/how_to_install_powerdns_admin_on_ubuntu_2004/p3.png?ezimgfmt=rs:942x591/rscb5/ng:webp/ngcb5)
+
+Provide your admin username, password and click on the Sign In button. You should see the PowerDNS admin web interface in the following page:
+
+![](https://www.howtoforge.com/images/how_to_install_powerdns_admin_on_ubuntu_2004/p6.png?ezimgfmt=rs:942x629/rscb5/ng:webp/ngcb5)
+
+Here, provide the PowerDNS API URL to connect to PowerDNS and manage it. Then, click on the Update button to save the changes. You should see the following page:
+
+![](https://github.com/atom-tr/PowerDNS-Admin/blob/ca20bc5874488f96dfa785a7b596284ab35e515f/docs/img/api_setting.jpeg)
+
+Click on the Dashboard button. You should see the PowerDNS admin dashboard in the following screen:
+
+![](https://www.howtoforge.com/images/how_to_install_powerdns_admin_on_ubuntu_2004/p8.png?ezimgfmt=rs:942x629/rscb5/ng:webp/ngcb5)
