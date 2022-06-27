@@ -119,3 +119,141 @@ pdns_server --daemon=no --guardian=no --loglevel=9
 
 If everything is fine, you should get the following output:
 ![Run PDNS server](https://github.com/atom-tr/PowerDNS-Admin/blob/e1634a9805fa6b2b2a5bd4dd854b31564996e663/docs/img/termtosvg_xs_ub687.svg)
+
+Next, start the PowerDNS server with the following command:
+
+```sh
+systemctl start pdns
+```
+
+At this point, PowerDNS is started and listening on port 53. You can check it with the following command:
+
+```sh
+ss -alnp4 | grep pdns
+```
+
+You should get the following output:
+![grep pdns](https://github.com/atom-tr/PowerDNS-Admin/blob/e1634a9805fa6b2b2a5bd4dd854b31564996e663/docs/img/termtosvg_e0i83083.svg)
+
+## Install PowerDNS Admin
+
+In this section, we will show you how to install PowerDNS admin with Nginx.
+
+### Install Required Dependencies
+
+First, install all the dependencies required for PowerDNS admin with the following command:
+
+```sh
+apt-get install nginx python3-dev libsasl2-dev libldap2-dev libssl-dev libxml2-dev libxslt1-dev libxmlsec1-dev libffi-dev pkg-config apt-transport-https virtualenv build-essential libmariadb-dev git python3-flask -y
+```
+
+Once all the dependencies are installed, add the Node.js repository with the following command:
+
+```sh
+curl -sL https://deb.nodesource.com/setup_14.x | bash -
+```
+
+Next, install the Node.js with the following command:
+
+```sh
+apt-get install nodejs -y
+```
+
+Next, add the yarn repository with the following command:
+
+```sh
+curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | apt-key add -
+echo "deb https://dl.yarnpkg.com/debian/ stable main" | tee /etc/apt/sources.list.d/yarn.list
+```
+
+Next, update the repository and install Yarn with the following command:
+
+```sh
+apt-get update -y
+apt-get install yarn -y
+```
+
+At this point, all the required dependencies are installed, you can now proceed to the next step.
+
+### Download PowerDNS Admin
+
+Next, download the latest version of PowerDNS admin from the Git repository to the Nginx root directory:
+
+```git
+git clonehttps://github.com/atom-tr/PowerDNS-Admin.git /var/www/html/pdns
+```
+
+Next, change the directory to the downloaded directory and create a Python virtual environment with the following command:
+
+```sh
+cd /var/www/html/pdns/
+virtualenv -p python3 flask
+```
+
+Next, activate the virtual environment and install all Python dependencies with the following command:
+
+```sh
+source ./flask/bin/activate
+pip install -r requirements.txt
+```
+
+Next, deactivate from the Virtual environment with the following command:
+
+```sh
+deactivate
+```
+
+### Define Database Connection
+
+Next, you will need to define the PowerDNS database connection details to the default_config.py file:
+
+```sh
+vim /var/www/html/pdns/powerdnsadmin/default_config.py
+```
+
+Change the following lines:
+
+```init
+SALT = 'yoursecretekey'
+SECRET_KEY = 'yoursecretekey'
+BIND_ADDRESS = '0.0.0.0'
+PORT = 9191
+HSTS_ENABLED = False
+OFFLINE_MODE = False
+
+SQLA_DB_USER = 'pdnsadmin'
+SQLA_DB_PASSWORD = 'password'
+SQLA_DB_HOST = '127.0.0.1'
+SQLA_DB_NAME = 'pdns'
+SQLALCHEMY_TRACK_MODIFICATIONS = True
+```
+
+Save and close the file then change the directory to the pdns and activate the virtual environment:
+
+```sh
+cd /var/www/html/pdns/
+source ./flask/bin/activate
+```
+
+Next, update the database with the following command:
+
+```sh
+export FLASK_APP=powerdnsadmin/__init__.py
+flask db upgrade
+yarn install --pure-lockfile
+flask assets build
+```
+
+Next, deactivate the virtual environment with the following command:
+
+```sh
+deactivate
+```
+
+### Enable PowerDNS Admin API
+
+PowerDNS admin uses JSON API for reading statistics and modifying zone content, metadata and DNSSEC key material. You can enable it by editing the file pdns.conf:
+
+```sh
+vim /etc/powerdns/pdns.conf
+```
