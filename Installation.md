@@ -180,7 +180,7 @@ At this point, all the required dependencies are installed, you can now proceed 
 Next, download the latest version of PowerDNS admin from the Git repository to the Nginx root directory:
 
 ```git
-git clonehttps://github.com/atom-tr/PowerDNS-Admin.git /var/www/html/pdns
+git clone https://github.com/atom-tr/PowerDNS-Admin.git /var/www/html/pdns
 ```
 
 Next, change the directory to the downloaded directory and create a Python virtual environment with the following command:
