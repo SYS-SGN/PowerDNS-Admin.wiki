@@ -118,7 +118,7 @@ pdns_server --daemon=no --guardian=no --loglevel=9
 ```
 
 If everything is fine, you should get the following output:
-![Run PDNS server](https://github.com/atom-tr/PowerDNS-Admin/blob/e1634a9805fa6b2b2a5bd4dd854b31564996e663/docs/img/termtosvg_xs_ub687.svg)
+![Run PDNS server](https://github.com/atom-tr/PowerDNS-Admin/blob/c979de4f2d8194636cfda11428ddf5debcd4d5ab/docs/img/termtosvg_xs_ub687.svg)
 
 Next, start the PowerDNS server with the following command:
 
@@ -133,7 +133,7 @@ ss -alnp4 | grep pdns
 ```
 
 You should get the following output:
-![grep pdns](https://github.com/atom-tr/PowerDNS-Admin/blob/e1634a9805fa6b2b2a5bd4dd854b31564996e663/docs/img/termtosvg_e0i83083.svg)
+![grep pdns](https://github.com/atom-tr/PowerDNS-Admin/blob/c979de4f2d8194636cfda11428ddf5debcd4d5ab/docs/img/termtosvg_e0i83083.svg)
 
 ## Install PowerDNS Admin
 
