@@ -37,3 +37,13 @@ You can solve this by editing the migrations/env.py file, and changing the offen
 db_url_escaped = current_app.config.get('SQLALCHEMY_DATABASE_URI').replace('%', '%%')`
 config.set_main_option('sqlalchemy.url', db_url_escaped)
 ```
+
+# Server Error
+
+## 502 Bad gateway
+
+After run `flask assets build` or some thing else make permission changed. run:
+
+```sh
+chown -R pdns: /var/www/html/pdns/powerdnsadmin/
+```
