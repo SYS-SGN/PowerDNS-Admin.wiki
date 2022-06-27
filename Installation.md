@@ -88,7 +88,7 @@ vim /etc/powerdns/pdns.d/pdns.local.gmysql.conf
 
 Change the following lines:
 
-```sh
+```ini
 # MySQL Configuration
 #
 # Launch gmysql backend
@@ -213,7 +213,7 @@ vim /var/www/html/pdns/powerdnsadmin/default_config.py
 
 Change the following lines:
 
-```init
+```ini
 SALT = 'yoursecretekey'
 SECRET_KEY = 'yoursecretekey'
 BIND_ADDRESS = '0.0.0.0'
@@ -257,3 +257,97 @@ PowerDNS admin uses JSON API for reading statistics and modifying zone content, 
 ```sh
 vim /etc/powerdns/pdns.conf
 ```
+
+Change the following lines:
+
+```ini
+api=yes
+api-key=yoursecretekey
+```
+
+Save and close the file then restart the PowerDNS service to apply the changes:
+
+```sh
+systemctl restart pdns
+```
+
+## Configure Nginx for PowerDNS Admin
+
+Next, you will need to configure the Nginx for PowerDNS admin. To do so, create an Nginx virtual host configuration file with the following command:
+
+```sh
+vim /etc/nginx/conf.d/pdns-admin.conf
+```
+
+Add the following lines:
+
+```conf
+server {
+  listen	*:80;
+  server_name               pdnsadmin.example.com;
+
+  index                     index.html index.htm index.php;
+  root                      /var/www/html/pdns;
+  access_log                /var/log/nginx/pdnsadmin_access.log combined;
+  error_log                 /var/log/nginx/pdnsadmin_error.log;
+
+  client_max_body_size              10m;
+  client_body_buffer_size           128k;
+  proxy_redirect                    off;
+  proxy_connect_timeout             90;
+  proxy_send_timeout                90;
+  proxy_read_timeout                90;
+  proxy_buffers                     32 4k;
+  proxy_buffer_size                 8k;
+  proxy_set_header                  Host $host;
+  proxy_set_header                  X-Real-IP $remote_addr;
+  proxy_set_header                  X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_headers_hash_bucket_size    64;
+
+  location ~ ^/static/  {
+    include  /etc/nginx/mime.types;
+    root /var/www/html/pdns/powerdnsadmin;
+
+    location ~*  \.(jpg|jpeg|png|gif)$ {
+      expires 365d;
+    }
+
+    location ~* ^.+.(css|js)$ {
+      expires 7d;
+    }
+  }
+
+  location / {
+    proxy_pass            http://unix:/run/pdnsadmin/socket;
+    proxy_read_timeout    120;
+    proxy_connect_timeout 120;
+    proxy_redirect        off;
+  }
+
+}
+```
+
+Save and close the file then check the Nginx for any syntax error with the following command:
+
+```sh
+nginx -t
+```
+
+You should get the following output:
+
+> nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+> nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+Next, change the ownership of the pdns to www-data:
+
+```sh
+chown -R www-data:www-data /var/www/html/pdns
+```
+
+Finally, restart the Nginx service to apply the changes:
+
+```sh
+systemctl restart nginx
+```
+
+
