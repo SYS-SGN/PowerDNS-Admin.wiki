@@ -98,7 +98,7 @@ launch+=gmysql
 gmysql-host=127.0.0.1
 gmysql-port=3306
 gmysql-dbname=pdns
-gmysql-user=pdnsadmin
+gmysql-user=pdns
 gmysql-password=password
 gmysql-dnssec=yes
 # gmysql-socket=
@@ -439,6 +439,10 @@ systemctl status pdnsadmin.service pdnsadmin.socket
 ```
 
 You should get the following output:
+
+## Add URL Redirect record type
+
+
 
 # Access PowerDNS Admin Web UI
 
