@@ -250,6 +250,8 @@ source ./flask/bin/activate
 Next, update the database with the following command:
 
 ```sh
+flask db stamp head
+flask db migrate
 flask db upgrade
 yarn install --pure-lockfile
 flask assets build
