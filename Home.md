@@ -1,1 +1,1 @@
-Welcome to the PowerDNS-Admin wiki!
+Check out all of documents of PDNS Admin [https://github.com/PowerDNS-Admin/PowerDNS-Admin/wiki](https://github.com/PowerDNS-Admin/PowerDNS-Admin/wiki)
