@@ -39,7 +39,7 @@ Once login, create a database and user with the following command:
 ```sql
 CREATE DATABASE pdns;
 CREATE USER 'pdns'@'localhost' IDENTIFIED BY 'password';
-GRANT ALL PRIVILEGES ON pdns.* TO 'pnds'@'localhost' WITH GRANT OPTION;
+GRANT ALL PRIVILEGES ON pdns.* TO 'pdns'@'localhost' WITH GRANT OPTION;
 ```
 
 Next, flush the privileges and exit from the MariaDB shell with the following command:
@@ -180,20 +180,20 @@ At this point, all the required dependencies are installed, you can now proceed 
 Next, download the latest version of PowerDNS admin from the Git repository to the Nginx root directory:
 
 ```git
-git clone https://github.com/atom-tr/PowerDNS-Admin.git /var/www/html/pdns
+git clone https://github.com/atom-tr/PowerDNS-Admin.git /opt/PowerDNS-Admin
 ```
 
 Next, change the directory to the downloaded directory and create a Python virtual environment with the following command:
 
 ```sh
-cd /var/www/html/pdns/
-virtualenv -p python3 flask
+cd /opt/PowerDNS-Admin
+virtualenv -p python3 venv
 ```
 
 Next, activate the virtual environment and install all Python dependencies with the following command:
 
 ```sh
-source ./flask/bin/activate
+source ./venv/bin/activate
 pip install -r requirements.txt
 ```
 
@@ -242,9 +242,9 @@ SQLALCHEMY_TRACK_MODIFICATIONS = True
 Save and close the file then change the directory to the pdns and activate the virtual environment:
 
 ```sh
-cd /var/www/html/pdns/
-echo "export FLASK_APP=powerdnsadmin/__init__.py" >> ./flask/bin/activate
-source ./flask/bin/activate
+cd /opt/PowerDNS-Admin
+echo "export FLASK_APP=powerdnsadmin/__init__.py" >> ./venv/bin/activate
+source ./venv/bin/activate
 ```
 
 Next, update the database with the following command:
@@ -300,7 +300,7 @@ server {
   server_name               pdnsadmin.example.com;
 
   index                     index.html index.htm index.php;
-  root                      /var/www/html/pdns;
+  root                      /opt/PowerDNS-Admin;
   access_log                /var/log/nginx/pdnsadmin_access.log combined;
   error_log                 /var/log/nginx/pdnsadmin_error.log;
 
@@ -319,7 +319,7 @@ server {
 
   location ~ ^/static/  {
     include  /etc/nginx/mime.types;
-    root /var/www/html/pdns/powerdnsadmin;
+    root /opt/PowerDNS-Admin/powerdnsadmin;
 
     location ~*  \.(jpg|jpeg|png|gif)$ {
       expires 365d;
@@ -354,7 +354,7 @@ You should get the following output:
 Next, change the ownership of the pdns to www-data:
 
 ```sh
-chown -R www-data:www-data /var/www/html/pdns
+chown -R www-data:www-data /opt/PowerDNS-Admin
 ```
 
 Finally, restart the Nginx service to apply the changes:
@@ -384,8 +384,8 @@ After=network.target
 PIDFile=/run/pdnsadmin/pid
 User=pdns
 Group=pdns
-WorkingDirectory=/var/www/html/pdns
-ExecStart=/var/www/html/pdns/flask/bin/gunicorn --pid /run/pdnsadmin/pid --bind unix:/run/pdnsadmin/socket 'powerdnsadmin:create_app()'
+WorkingDirectory=/opt/PowerDNS-Admin
+ExecStart=/opt/PowerDNS-Admin/venv/bin/gunicorn --pid /run/pdnsadmin/pid --bind unix:/run/pdnsadmin/socket 'powerdnsadmin:create_app()'
 ExecReload=/bin/kill -s HUP $MAINPID
 ExecStop=/bin/kill -s TERM $MAINPID
 PrivateTmp=true
@@ -419,7 +419,7 @@ Save and close the file then create required files and directories with the foll
 echo "d /run/pdnsadmin 0755 pdns pdns -" >> /etc/tmpfiles.d/pdnsadmin.conf
 mkdir /run/pdnsadmin/
 chown -R pdns: /run/pdnsadmin/
-chown -R pdns: /var/www/html/pdns/powerdnsadmin/
+chown -R pdns: /opt/PowerDNS-Admin/powerdnsadmin/
 ```
 
 Next, reload the systemd daemon with the following command:
