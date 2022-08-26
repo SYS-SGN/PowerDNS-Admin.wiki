@@ -216,10 +216,13 @@ GRANT ALL PRIVILEGES ON pdnsadmin.* TO 'pdnsadmin'@'localhost' WITH GRANT OPTION
 FLUSH PRIVILEGES;
 ```
 
-Next, you will need to define the PowerDNS database connection details to the default_config.py file:
+Next, you will need to define the PowerDNS database connection details to the `configs/production.py` file:
 
 ```sh
-vim /var/www/html/pdns/powerdnsadmin/default_config.py
+cp /opt/PowerDNS-Admin/configs/development.py /opt/PowerDNS-Admin/configs/production.py
+vim /opt/PowerDNS-Admin/configs/production.py
+export FLASK_CONF=../configs/production.py
+echo "export FLASK_CONF=../configs/production.py" >> ./venv/bin/activate
 ```
 
 Change the following lines:
@@ -420,6 +423,19 @@ echo "d /run/pdnsadmin 0755 pdns pdns -" >> /etc/tmpfiles.d/pdnsadmin.conf
 mkdir /run/pdnsadmin/
 chown -R pdns: /run/pdnsadmin/
 chown -R pdns: /opt/PowerDNS-Admin/powerdnsadmin/
+```
+
+Add database config for PDNSAdmin service
+
+```sh
+sudo systemctl edit pdnsadmin.service
+```
+
+add more `Environment` line
+
+```sh
+[Service]
+Environment="FLASK_CONF=../configs/production.py"
 ```
 
 Next, reload the systemd daemon with the following command:
